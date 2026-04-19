@@ -1,0 +1,427 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Home - Majok E-Store{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1>Welcome to Majok E-Store</h1>
+        <p class="lead fs-3">Your trusted destination for quality products</p>
+        <div class="mt-4">
+            <a href="#products" class="btn btn-light btn-lg">
+                <i class="fas fa-shopping-bag"></i> Shop Now
+            </a>
+            <a href="#" class="btn btn-outline-light btn-lg ms-2">
+                <i class="fas fa-tag"></i> Special Offers
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sidebar Categories -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-list"></i> Categories</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for category in categories %}
+                    <a href="{% url 'category_products' category.slug %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-tag"></i> {{ category.name }}
+                        <span class="badge bg-primary float-end">{{ category.products.count }}</span>
+                    </a>
+                    {% empty %}
+                    <div class="list-group-item">No categories available</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <!-- Featured Products Section -->
+            <div class="mb-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">Featured Products</h2>
+                    <div class="divider mx-auto" style="width: 80px; height: 4px; background: linear-gradient(90deg, #6B46C1, #FBBF24); border-radius: 2px;"></div>
+                    <p class="text-muted mt-2">Handpicked just for you</p>
+                </div>
+                <div class="row" id="products">
+                    {% for product in products %}
+                    <div class="col-md-4 col-sm-6 mb-4">
+                        <div class="card product-card h-100 position-relative shadow-sm">
+                            <!-- Product Image -->
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                            {% else %}
+                            <img src="https://placehold.co/300x200/e9ecef/495057?text={{ product.name }}" class="card-img-top product-image" alt="{{ product.name }}">
+                            {% endif %}
+                            
+                            <!-- Product Badges -->
+                            <div class="product-badges position-absolute top-0 start-0 m-2">
+                                {% if product.created_at > now|date:"Y-m-d"|add:"-7 days" %}
+                                <span class="badge bg-warning text-dark mb-1 px-3 py-2" style="border-radius: 20px;">
+                                    <i class="fas fa-fire"></i> NEW
+                                </span>
+                                {% endif %}
+                                {% if product.compare_price and product.price < product.compare_price %}
+                                <span class="badge bg-danger mb-1 px-3 py-2" style="border-radius: 20px;">
+                                    <i class="fas fa-tag"></i> -{{ product.get_discount_percentage }}%
+                                </span>
+                                {% endif %}
+                                {% if product.stock > 0 and product.stock < 10 %}
+                                <span class="badge bg-warning text-dark px-3 py-2" style="border-radius: 20px;">
+                                    <i class="fas fa-clock"></i> Limited
+                                </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="card-body">
+                                <h5 class="card-title">{{ product.name|truncatechars:40 }}</h5>
+                                <div class="rating mb-2">
+                                    {% with avg_rating=product.get_average_rating %}
+                                    {% if avg_rating > 0 %}
+                                    <div class="text-warning small">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= avg_rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% elif forloop.counter <= avg_rating|add:0.5 %}
+                                                <i class="fas fa-star-half-alt"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-muted ms-1">({{ product.get_rating_count }})</span>
+                                    </div>
+                                    {% endif %}
+                                    {% endwith %}
+                                </div>
+                                <p class="card-text text-muted small">{{ product.description|truncatechars:60 }}</p>
+                                <div class="mb-2">
+                                    <span class="price fs-5 fw-bold text-primary">${{ product.price }}</span>
+                                    {% if product.compare_price %}
+                                    <span class="old-price text-muted text-decoration-line-through ms-2">${{ product.compare_price }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i> View Details
+                                    </a>
+                                    {% if product.stock > 0 %}
+                                    <button class="btn btn-primary btn-sm add-to-cart" data-product-id="{{ product.id }}">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-secondary btn-sm" disabled>
+                                        <i class="fas fa-times-circle"></i> Out of Stock
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0 text-muted">
+                                <small>
+                                    {% if product.stock > 0 %}
+                                    <i class="fas fa-check-circle text-success"></i> In Stock ({{ product.stock }})
+                                    {% else %}
+                                    <i class="fas fa-times-circle text-danger"></i> Out of Stock
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info text-center py-5">
+                            <i class="fas fa-info-circle fa-3x mb-3"></i>
+                            <h4>No products available</h4>
+                            <p>Check back soon for amazing products!</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Reviews Section -->
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">What Our Customers Say</h2>
+        <div class="divider mx-auto" style="width: 80px; height: 4px; background: linear-gradient(90deg, #6B46C1, #FBBF24); border-radius: 2px;"></div>
+        <p class="text-muted mt-2">Real reviews from real customers</p>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="mt-2">Amazing quality products! Fast delivery and great customer service. Highly recommend.</p>
+                    <small class="text-muted">Zanawi Zanemani</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="mt-2">The best online shopping experience! The products are exactly as described. We will shop again.</p>
+                    <small class="text-muted">Makal Deng</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star-half-alt text-warning"></i>
+                    </div>
+                    <p class="mt-2">Great selection and competitive prices. Shipping was quick. Very satisfied.</p>
+                    <small class="text-muted">Priya Sharma</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Special Offers Banner -->
+<div class="container mt-5 mb-5">
+    <div class="card bg-gradient" style="background: linear-gradient(135deg, #6B46C1, #FBBF24); border: none; border-radius: 20px;">
+        <div class="card-body text-center text-white p-5">
+            <h2 class="fw-bold mb-3">Special Offer!</h2>
+            <p class="fs-5 mb-3">Get 10% off on your first order</p>
+            <p class="mb-4">Use code: <strong class="bg-white text-dark px-3 py-2 rounded">MAJOK10</strong></p>
+            <a href="{% url 'home' %}" class="btn btn-light btn-lg">
+                <i class="fas fa-shopping-cart"></i> Shop Now
+            </a>
+        </div>
+    </div>
+</div>
+{% if flash_sale %}
+<div class="container mt-4">
+    <div class="card bg-danger text-white">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2 class="fw-bold">🔥 {{ flash_sale.name }}</h2>
+                    <p>{{ flash_sale.description }}</p>
+                    <h3>{{ flash_sale.discount_percentage }}% OFF</h3>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h4>Ends In:</h4>
+                    <div class="countdown-timer display-4" id="countdown" data-end="{{ flash_sale.end_date|date:'Y-m-d H:i:s' }}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <h3>Flash Sale Products</h3>
+        {% for product in flash_products %}
+        <div class="col-md-3 mb-4">
+            <div class="card product-card">
+                <div class="position-relative">
+                    <img src="{{ product.image.url|default:'https://placehold.co/300x200' }}" class="card-img-top product-image">
+                    <span class="position-absolute top-0 end-0 badge bg-danger m-2">-{{ flash_sale.discount_percentage }}%</span>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">{{ product.name|truncatechars:30 }}</h6>
+                    <div>
+                        <span class="price">${{ product.flash_price|floatformat:2 }}</span>
+                        <span class="old-price text-muted text-decoration-line-through ms-2">${{ product.price }}</span>
+                    </div>
+                    <button class="btn btn-danger btn-sm w-100 mt-2 add-to-cart" data-product-id="{{ product.id }}">Buy Now</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function startCountdown(endDate) {
+    var countDownDate = new Date(endDate).getTime();
+    
+    var x = setInterval(function() {
+        var now = new Date().getTime();
+        var distance = countDownDate - now;
+        
+        var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        document.getElementById('countdown').innerHTML = days + "d " + hours + "h " + minutes + "m " + seconds + "s";
+        
+        if (distance < 0) {
+            clearInterval(x);
+            document.getElementById('countdown').innerHTML = "EXPIRED";
+            location.reload();
+        }
+    }, 1000);
+}
+
+var endDate = document.getElementById('countdown').getAttribute('data-end');
+if (endDate) startCountdown(endDate);
+</script>
+{% endif %}
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Add to cart functionality with animation
+    $('.add-to-cart').click(function() {
+        var productId = $(this).data('product-id');
+        var button = $(this);
+        
+        // Add animation
+        animateAddToCart(button);
+        
+        $.ajax({
+            url: `/cart/add/${productId}/`,
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            success: function(data) {
+                if (data.success) {
+                    $('#cart-count').text(data.cart_count);
+                    button.html('<i class="fas fa-check"></i> Added');
+                    button.removeClass('btn-primary').addClass('btn-success');
+                    setTimeout(() => {
+                        button.html('<i class="fas fa-shopping-cart"></i> Add to Cart');
+                        button.removeClass('btn-success').addClass('btn-primary');
+                    }, 2000);
+                    
+                    showNotification('Product added to cart!', 'success');
+                }
+            },
+            error: function(xhr) {
+                showNotification('Error adding to cart', 'danger');
+            }
+        });
+    });
+    
+    // Add to cart animation function
+    function animateAddToCart(button) {
+        var icon = $('<i>').addClass('fas fa-shopping-cart cart-fly');
+        var offset = button.offset();
+        icon.css({
+            position: 'fixed',
+            left: offset.left + button.width() / 2,
+            top: offset.top + button.height() / 2,
+            color: '#FBBF24',
+            fontSize: '24px',
+            zIndex: 10000,
+            pointerEvents: 'none'
+        });
+        $('body').append(icon);
+        icon.animate({
+            left: $('#cart-count').offset().left,
+            top: $('#cart-count').offset().top,
+            opacity: 0,
+            width: '0px'
+        }, 500, function() {
+            icon.remove();
+            // Pulse effect on cart
+            $('#cart-count').css('transform', 'scale(1.2)');
+            setTimeout(() => {
+                $('#cart-count').css('transform', 'scale(1)');
+            }, 300);
+        });
+    }
+    
+    // Show notification
+    function showNotification(message, type) {
+        var alert = `<div class="alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3" style="z-index: 9999; min-width: 300px;">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>`;
+        $('body').append(alert);
+        setTimeout(() => {
+            $('.alert:last').fadeOut('slow', function() { $(this).remove(); });
+        }, 3000);
+    }
+    
+    // Add hover effect for product cards
+    $('.product-card').hover(
+        function() {
+            $(this).find('.btn-outline-primary').addClass('btn-primary').removeClass('btn-outline-primary');
+        },
+        function() {
+            $(this).find('.btn-primary').addClass('btn-outline-primary').removeClass('btn-primary');
+        }
+    );
+});
+</script>
+
+<style>
+/* Cart fly animation */
+.cart-fly {
+    position: fixed;
+    z-index: 10000;
+    pointer-events: none;
+    transition: all 0.5s ease;
+}
+
+/* Product card hover effect */
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* Rating stars */
+.rating i {
+    margin-right: 2px;
+}
+
+/* Product badges */
+.product-badges {
+    z-index: 5;
+}
+
+.product-badges .badge {
+    display: block;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Special offer banner */
+.bg-gradient {
+    background: linear-gradient(135deg, #6B46C1, #FBBF24);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    .product-card {
+        margin-bottom: 20px;
+    }
+}
+</style>
+{% endblock %}
+{% endblock %}

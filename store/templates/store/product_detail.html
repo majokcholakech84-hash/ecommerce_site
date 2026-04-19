@@ -1,0 +1,467 @@
+{% extends 'store/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ product.name }} - Majok E-Store{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'category_products' product.category.slug %}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name|truncatechars:50 }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Product Images Section -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="position-relative">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="max-height: 400px; object-fit: contain; width: 100%;">
+                    {% else %}
+                    <img src="https://placehold.co/400x400/e9ecef/495057?text={{ product.name }}" class="card-img-top" alt="Placeholder">
+                    {% endif %}
+                    
+                    <!-- Product Badges -->
+                    <div class="product-badges position-absolute top-0 start-0 m-3">
+                        {% if product.created_at > now|date:"Y-m-d"|add:"-7 days" %}
+                        <span class="badge bg-warning text-dark mb-2 px-3 py-2 d-block">
+                            <i class="fas fa-fire"></i> NEW ARRIVAL
+                        </span>
+                        {% endif %}
+                        {% if product.compare_price and product.price < product.compare_price %}
+                        <span class="badge bg-danger mb-2 px-3 py-2 d-block">
+                            <i class="fas fa-tag"></i> {{ product.get_discount_percentage }}% OFF
+                        </span>
+                        {% endif %}
+                        {% if product.stock <= 10 and product.stock > 0 %}
+                        <span class="badge bg-warning text-dark px-3 py-2 d-block">
+                            <i class="fas fa-clock"></i> ONLY {{ product.stock }} LEFT
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Info Section -->
+        <div class="col-md-6">
+            <h2 class="fw-bold">{{ product.name }}</h2>
+            <p class="text-muted">
+                <i class="fas fa-tag"></i> Category: {{ product.category.name }}
+            </p>
+            
+            <!-- Rating Display -->
+            <div class="mb-3">
+                {% with avg_rating=product.get_average_rating %}
+                <div class="text-warning d-inline-block">
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= avg_rating %}
+                            <i class="fas fa-star"></i>
+                        {% elif forloop.counter <= avg_rating|add:0.5 %}
+                            <i class="fas fa-star-half-alt"></i>
+                        {% else %}
+                            <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="text-muted ms-2">{{ product.get_rating_count }} customer reviews</span>
+                {% endwith %}
+            </div>
+            
+            <!-- Price Section -->
+            <div class="mb-4">
+                {% if product.compare_price %}
+                <span class="text-muted text-decoration-line-through fs-4">${{ product.compare_price }}</span>
+                <span class="display-5 text-primary fw-bold ms-2">${{ product.price }}</span>
+                <span class="badge bg-danger ms-2 fs-6">{{ product.get_discount_percentage }}% OFF</span>
+                {% else %}
+                <span class="display-5 text-primary fw-bold">${{ product.price }}</span>
+                {% endif %}
+            </div>
+            
+            <!-- Stock Status -->
+            <div class="mb-3">
+                {% if product.stock > 0 %}
+                <span class="badge bg-success fs-6 px-3 py-2">
+                    <i class="fas fa-check-circle"></i> In Stock ({{ product.stock }} available)
+                </span>
+                {% else %}
+                <span class="badge bg-danger fs-6 px-3 py-2">
+                    <i class="fas fa-times-circle"></i> Out of Stock
+                </span>
+                {% endif %}
+            </div>
+            
+            <!-- Product Description -->
+            <div class="card mb-3">
+                <div class="card-header bg-light">
+                    <h5><i class="fas fa-info-circle"></i> Product Description</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ product.description|linebreaks }}</p>
+                </div>
+            </div>
+            
+            <!-- Quantity Selector -->
+            <div class="mb-3">
+                <label class="fw-bold mb-2">Quantity:</label>
+                <div class="input-group" style="width: 130px;">
+                    <button class="btn btn-outline-secondary" type="button" id="decrementQty">-</button>
+                    <input type="number" id="productQty" class="form-control text-center" value="1" min="1" max="{{ product.stock }}">
+                    <button class="btn btn-outline-secondary" type="button" id="incrementQty">+</button>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+                {% if product.stock > 0 %}
+                <button class="btn btn-primary btn-lg" data-product-id="{{ product.id }}" id="addToCartBtn">
+                    <i class="fas fa-shopping-cart"></i> Add to Cart - $<span id="totalPrice">{{ product.price }}</span>
+                </button>
+                {% else %}
+                <button class="btn btn-secondary btn-lg" disabled>
+                    <i class="fas fa-times-circle"></i> Out of Stock
+                </button>
+                {% endif %}
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{% url 'share_product' product.id %}" class="btn btn-info w-100">
+                            <i class="fas fa-share-alt"></i> Share
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-arrow-left"></i> Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- Social Share Section -->
+<div class="card mt-3">
+    <div class="card-body">
+        <h6><i class="fas fa-share-alt"></i> Share this product</h6>
+        <div class="share-buttons mt-2">
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
+               target="_blank" class="btn btn-sm btn-primary">
+                <i class="fab fa-facebook"></i> Facebook
+            </a>
+            <a href="https://twitter.com/intent/tweet?text={{ product.name }}&url={{ request.build_absolute_uri }}" 
+               target="_blank" class="btn btn-sm btn-info">
+                <i class="fab fa-twitter"></i> Twitter
+            </a>
+            <a href="https://wa.me/?text={{ product.name }} - {{ request.build_absolute_uri }}" 
+               target="_blank" class="btn btn-sm btn-success">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+            <a href="mailto:?subject=Check out {{ product.name }}&body={{ request.build_absolute_uri }}" 
+               class="btn btn-sm btn-secondary">
+                <i class="fas fa-envelope"></i> Email
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.share-buttons .btn {
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+</style>
+            
+            <!-- Product Features -->
+            <div class="row mt-4 pt-3 border-top">
+                <div class="col-6">
+                    <small><i class="fas fa-truck text-primary"></i> Free Shipping on orders $50+</small>
+                </div>
+                <div class="col-6">
+                    <small><i class="fas fa-undo text-primary"></i> 30-Day Returns</small>
+                </div>
+                <div class="col-6 mt-2">
+                    <small><i class="fas fa-lock text-primary"></i> Secure Payment</small>
+                </div>
+                <div class="col-6 mt-2">
+                    <small><i class="fas fa-headset text-primary"></i> 24/7 Support</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Rating Section -->
+    <div class="card mt-5">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-star"></i> Customer Reviews</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <div class="display-1">{{ product.get_average_rating|floatformat:1 }}</div>
+                    <div class="text-warning fs-4">
+                        {% with avg_rating=product.get_average_rating %}
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= avg_rating %}
+                                <i class="fas fa-star"></i>
+                            {% elif forloop.counter <= avg_rating|add:0.5 %}
+                                <i class="fas fa-star-half-alt"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        {% endwith %}
+                    </div>
+                    <p class="text-muted">{{ product.get_rating_count }} reviews</p>
+                </div>
+                <div class="col-md-8">
+                    {% if user.is_authenticated %}
+                        {% if user_rating %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-check-circle"></i> You rated this product {{ user_rating.rating }} stars.
+                                <a href="#" onclick="toggleRatingForm(); return false;" class="alert-link">Edit your review?</a>
+                            </div>
+                        {% endif %}
+                        
+                        <div id="rating-form" class="rating-form {% if user_rating %}hidden{% endif %}">
+                            <h6>Write a Review</h6>
+                            <form method="post">
+                                {% csrf_token %}
+                                {{ form|crispy }}
+                                <button type="submit" class="btn btn-primary mt-2">
+                                    <i class="fas fa-paper-plane"></i> Submit Review
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <a href="{% url 'login' %}" class="alert-link">Login</a> to write a review
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <hr>
+            
+            <h6>Recent Reviews</h6>
+            {% for rating in ratings %}
+            <div class="border-bottom pb-3 mb-3">
+                <div class="d-flex justify-content-between">
+                    <strong><i class="fas fa-user-circle"></i> {{ rating.user.username }}</strong>
+                    <small class="text-muted">{{ rating.created_at|timesince }} ago</small>
+                </div>
+                <div class="text-warning small mb-2">
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= rating.rating %}
+                            <i class="fas fa-star"></i>
+                        {% else %}
+                            <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <p>{{ rating.review|default:"No review text provided." }}</p>
+            </div>
+            {% empty %}
+            <p class="text-muted text-center py-3">No reviews yet. Be the first to review this product!</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="fw-bold">You May Also Like</h3>
+            <div class="row mt-3">
+                {% for related in related_products %}
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <div class="card product-card h-100 shadow-sm">
+                        {% if related.image %}
+                        <img src="{{ related.image.url }}" class="card-img-top" alt="{{ related.name }}" style="height: 180px; object-fit: cover;">
+                        {% else %}
+                        <img src="https://placehold.co/300x200/e9ecef/495057?text={{ related.name }}" class="card-img-top" alt="{{ related.name }}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ related.name|truncatechars:30 }}</h6>
+                            <div class="price fw-bold text-primary">${{ related.price }}</div>
+                            <a href="{% url 'product_detail' related.slug %}" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Pass Django data to JavaScript via data attributes -->
+<div id="product-data" 
+     data-price="{{ product.price }}" 
+     data-stock="{{ product.stock }}"
+     data-product-id="{{ product.id }}"
+     data-csrf-token="{{ csrf_token }}">
+</div>
+
+<style>
+.product-image {
+    transition: transform 0.3s ease;
+}
+.product-card:hover .product-image {
+    transform: scale(1.05);
+}
+.product-badges .badge {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+#productQty {
+    -moz-appearance: textfield;
+}
+#productQty::-webkit-inner-spin-button,
+#productQty::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.rating-form {
+    display: block;
+}
+.rating-form.hidden {
+    display: none;
+}
+</style>
+
+<script>
+var productData = document.getElementById('product-data');
+var productPrice = parseFloat(productData.getAttribute('data-price'));
+var productStock = parseInt(productData.getAttribute('data-stock'));
+var productId = productData.getAttribute('data-product-id');
+var csrfToken = productData.getAttribute('data-csrf-token');
+
+function toggleRatingForm() {
+    var form = document.getElementById('rating-form');
+    if (form) {
+        if (form.classList.contains('hidden')) {
+            form.classList.remove('hidden');
+        } else {
+            form.classList.add('hidden');
+        }
+    }
+}
+
+function showNotification(message, type) {
+    var alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-' + type + ' alert-dismissible fade show position-fixed top-0 end-0 m-3';
+    alertDiv.style.zIndex = '9999';
+    alertDiv.style.minWidth = '300px';
+    alertDiv.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + message + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+    document.body.appendChild(alertDiv);
+    setTimeout(function() {
+        if (alertDiv && alertDiv.remove) {
+            alertDiv.style.opacity = '0';
+            setTimeout(function() {
+                if (alertDiv && alertDiv.remove) alertDiv.remove();
+            }, 500);
+        }
+    }, 3000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    var qtyInput = document.getElementById('productQty');
+    var decrementBtn = document.getElementById('decrementQty');
+    var incrementBtn = document.getElementById('incrementQty');
+    var addToCartBtn = document.getElementById('addToCartBtn');
+    var totalSpan = document.getElementById('totalPrice');
+    
+    function updateTotalPrice(quantity) {
+        if (totalSpan) totalSpan.textContent = (productPrice * quantity).toFixed(2);
+    }
+    
+    if (decrementBtn && qtyInput) {
+        decrementBtn.onclick = function() {
+            var val = parseInt(qtyInput.value);
+            if (val > 1) {
+                qtyInput.value = val - 1;
+                updateTotalPrice(val - 1);
+            }
+        };
+    }
+    
+    if (incrementBtn && qtyInput) {
+        incrementBtn.onclick = function() {
+            var val = parseInt(qtyInput.value);
+            if (val < productStock) {
+                qtyInput.value = val + 1;
+                updateTotalPrice(val + 1);
+            } else {
+                showNotification('Only ' + productStock + ' items available!', 'warning');
+            }
+        };
+    }
+    
+    if (qtyInput) {
+        qtyInput.onchange = function() {
+            var val = parseInt(this.value);
+            if (isNaN(val) || val < 1) {
+                this.value = 1;
+                updateTotalPrice(1);
+            } else if (val > productStock) {
+                this.value = productStock;
+                updateTotalPrice(productStock);
+                showNotification('Only ' + productStock + ' items available!', 'warning');
+            } else {
+                updateTotalPrice(val);
+            }
+        };
+    }
+    
+    if (addToCartBtn) {
+        addToCartBtn.onclick = function() {
+            var quantity = qtyInput ? parseInt(qtyInput.value) : 1;
+            var button = this;
+            button.disabled = true;
+            var originalHtml = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+            
+            fetch('/cart/add/' + productId + '/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({quantity: quantity})
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.success) {
+                    var cartCount = document.getElementById('cart-count');
+                    if (cartCount) cartCount.textContent = data.cart_count;
+                    button.innerHTML = '<i class="fas fa-check"></i> Added!';
+                    button.classList.remove('btn-primary');
+                    button.classList.add('btn-success');
+                    showNotification('Added to cart!', 'success');
+                    setTimeout(function() {
+                        button.innerHTML = originalHtml;
+                        button.classList.remove('btn-success');
+                        button.classList.add('btn-primary');
+                        button.disabled = false;
+                    }, 2000);
+                } else {
+                    button.innerHTML = originalHtml;
+                    button.disabled = false;
+                    showNotification(data.error || 'Error', 'danger');
+                }
+            })
+            .catch(function() {
+                button.innerHTML = originalHtml;
+                button.disabled = false;
+                showNotification('Error adding to cart', 'danger');
+            });
+        };
+    }
+});
+</script>
+{% endblock %}

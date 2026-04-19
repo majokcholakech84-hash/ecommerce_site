@@ -1,0 +1,183 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Track Order - E-Store{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h3><i class="fas fa-truck"></i> Track Order: {{ order.order_number }}</h3>
+        </div>
+        <div class="card-body">
+            <!-- Order Details -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Order Details</h5>
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Order Number:</th>
+                            <td>{{ order.order_number }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                <span class="badge 
+                                    {% if order.status == 'delivered' %}bg-success
+                                    {% elif order.status == 'cancelled' %}bg-danger
+                                    {% elif order.status == 'shipped' %}bg-info
+                                    {% elif order.status == 'processing' %}bg-warning
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Order Date:</th>
+                            <td>{{ order.created_at|date:"F j, Y, g:i a" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Amount:</th>
+                            <td><strong>${{ order.total_amount }}</strong></td>
+                        </tr>
+                        {% if order.tracking_number %}
+                        <tr>
+                            <th>Tracking Number:</th>
+                            <td><code>{{ order.tracking_number }}</code></td>
+                        </tr>
+                        {% endif %}
+                        {% if order.discount_code %}
+                        <tr>
+                            <th>Discount Code:</th>
+                            <td class="text-success">{{ order.discount_code }} (Saved ${{ order.discount_amount }})</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h5>Shipping Address</h5>
+                    <address>
+                        {{ order.first_name }} {{ order.last_name }}<br>
+                        {{ order.address }}<br>
+                        {{ order.city }}, {{ order.state }} {{ order.zip_code }}<br>
+                        {{ order.country }}<br>
+                        <strong>Phone:</strong> {{ order.phone }}<br>
+                        <strong>Email:</strong> {{ order.email }}
+                    </address>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Progress Bar -->
+            <h5>Order Progress</h5>
+            <div class="progress mb-4" style="height: 35px;">
+                <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+                     role="progressbar" 
+                     style="width: {{ progress_percentage|floatformat:0 }}%">
+                    {{ progress_percentage|floatformat:0 }}% Complete
+                </div>
+            </div>
+
+            <!-- Status Steps -->
+            <div class="row text-center mb-5">
+                {% for step in status_steps %}
+                <div class="col-md-3">
+                    <div class="{% if forloop.counter0 <= current_step %}text-success{% else %}text-muted{% endif %}">
+                        <i class="fas 
+                            {% if forloop.counter0 == 0 %}fa-shopping-cart
+                            {% elif forloop.counter0 == 1 %}fa-cog
+                            {% elif forloop.counter0 == 2 %}fa-truck
+                            {% else %}fa-check-circle{% endif %} fa-3x mb-2"></i>
+                        <h6>{{ step|title }}</h6>
+                        {% if forloop.counter0 == current_step %}
+                        <span class="badge bg-primary">Current Status</span>
+                        {% elif forloop.counter0 < current_step %}
+                        <span class="badge bg-success">Completed</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <hr>
+
+            <!-- Order Items -->
+            <h5>Order Items</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" style="width: 50px; height: 50px; object-fit: cover; margin-right: 10px;">
+                                {% endif %}
+                                {{ item.product.name }}
+                            </td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ item.price }}</td>
+                            <td><strong>${{ item.get_total }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No items found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                            <td><strong>${{ order.total_amount|add:order.discount_amount }}</strong></td>
+                        </tr>
+                        {% if order.discount_amount > 0 %}
+                        <tr>
+                            <td colspan="3" class="text-end text-success"><strong>Discount:</strong></td>
+                            <td class="text-success"><strong>-${{ order.discount_amount }}</strong></td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Total Paid:</strong></td>
+                            <td><strong class="text-primary">${{ order.total_amount }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <a href="{% url 'profile' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-arrow-left"></i> Back to Profile
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-cart"></i> Continue Shopping
+                </a>
+                <button onclick="window.print()" class="btn btn-info btn-lg">
+                    <i class="fas fa-print"></i> Print Order
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .navbar, .footer, .btn, .cart-badge {
+        display: none !important;
+    }
+    .card {
+        border: none !important;
+    }
+    .progress {
+        border: 1px solid #ddd;
+    }
+}
+</style>
+{% endblock %}

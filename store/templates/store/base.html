@@ -1,0 +1,1131 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Majok E-Store">
+    <meta name="theme-color" content="#6B46C1">
+    
+    <!-- Favicon - Crown 👑 -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+    <link rel="apple-touch-icon" href="/static/icon-192x192.png">
+    <link rel="manifest" href="/static/manifest.json">
+    
+    <title>Majok E-Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* Custom Color Variables */
+        :root {
+            --primary: #6B46C1;
+            --primary-dark: #553C9A;
+            --secondary: #FBBF24;
+            --accent: #F59E0B;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+        }
+
+        /* Custom Navbar */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .navbar-brand i {
+            color: var(--secondary);
+        }
+
+        /* Custom Buttons */
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--dark);
+        }
+
+        .btn-success:hover {
+            background: #F59E0B;
+            border-color: #F59E0B;
+            transform: translateY(-2px);
+        }
+
+        /* Product Cards */
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .discount-badge {
+            background-color: #dc3545;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 40px;
+            border-radius: 0 0 30px 30px;
+        }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .hero-section .btn-light {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+        }
+
+        /* Cart Badge */
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--secondary);
+            color: var(--dark);
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 50px 0 30px;
+            margin-top: 50px;
+        }
+
+        .footer a {
+            color: #9CA3AF;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer a:hover {
+            color: var(--secondary);
+        }
+
+        .social-icons a {
+            color: #9CA3AF;
+            margin-right: 15px;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        /* Newsletter Form */
+        .newsletter-form .btn-primary {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--dark);
+        }
+
+        .newsletter-form .btn-primary:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 40px 0;
+            }
+            .hero-section h1 {
+                font-size: 1.8rem;
+            }
+            .product-card {
+                margin-bottom: 15px;
+            }
+            .product-image {
+                height: 150px;
+            }
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            .footer {
+                text-align: center;
+            }
+            .cart-badge {
+                top: -5px;
+                right: -5px;
+                font-size: 10px;
+                padding: 1px 4px;
+            }
+            button, .btn, a {
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        /* Tablet Optimizations */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .product-image {
+                height: 180px;
+            }
+        }
+
+        /* Custom Badge */
+        .majok-badge {
+            background: var(--secondary);
+            color: var(--dark);
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        /* Loading Animation */
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loader {
+            text-align: center;
+        }
+
+        .loader .crown {
+            font-size: 60px;
+            animation: bounce 1s infinite;
+        }
+
+        .loader p {
+            margin-top: 20px;
+            color: #6B46C1;
+            font-weight: bold;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* WhatsApp Button Styles */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #25D366;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            animation: pulse 2s infinite;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.1);
+            background-color: #128C7E;
+            color: white;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .whatsapp-tooltip {
+            position: absolute;
+            right: 70px;
+            background: #1F2937;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            font-weight: normal;
+        }
+
+        .whatsapp-btn:hover .whatsapp-tooltip {
+            opacity: 1;
+            visibility: visible;
+            right: 80px;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(37,211,102,0.2);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 6px 25px rgba(37,211,102,0.4);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(37,211,102,0.2);
+            }
+        }
+
+        /* Mobile adjustment for WhatsApp */
+        @media (max-width: 768px) {
+            .whatsapp-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 25px;
+                bottom: 20px;
+                right: 20px;
+            }
+            .whatsapp-tooltip {
+                display: none;
+            }
+        }
+
+        /* Back to Top Button */
+        #backToTopBtn {
+            position: fixed;
+            bottom: 100px;
+            left: 30px;
+            width: 45px;
+            height: 45px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        #backToTopBtn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            #backToTopBtn {
+                bottom: 80px;
+                left: 20px;
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+    <!-- Newsletter Popup -->
+<div id="newsletterPopup" class="newsletter-popup" style="display: none;">
+    <div class="popup-overlay"></div>
+    <div class="popup-container">
+        <button class="popup-close" onclick="closeNewsletterPopup()">&times;</button>
+        <div class="popup-icon">🎁</div>
+        <h3>Get 10% OFF Your First Order!</h3>
+        <p>Subscribe to our newsletter and get exclusive offers, new arrivals, and discounts straight to your inbox.</p>
+        <form method="post" action="{% url 'newsletter_subscribe' %}" id="popupNewsletterForm">
+            {% csrf_token %}
+            <input type="email" name="email" placeholder="Enter your email address" required>
+            <button type="submit">Subscribe Now</button>
+        </form>
+        <p class="popup-note">No spam, unsubscribe anytime.</p>
+    </div>
+</div>
+
+<style>
+.newsletter-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.popup-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+}
+.popup-container {
+    position: relative;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    max-width: 450px;
+    text-align: center;
+    animation: slideIn 0.3s ease;
+    z-index: 10001;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.popup-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #999;
+}
+.popup-close:hover {
+    color: #333;
+}
+.popup-icon {
+    font-size: 60px;
+    margin-bottom: 20px;
+}
+.popup-container h3 {
+    color: #6B46C1;
+    margin-bottom: 15px;
+}
+.popup-container input {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+}
+.popup-container button[type="submit"] {
+    background: linear-gradient(135deg, #6B46C1, #FBBF24);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+    transition: transform 0.2s;
+}
+.popup-container button[type="submit"]:hover {
+    transform: translateY(-2px);
+}
+.popup-note {
+    font-size: 12px;
+    color: #999;
+    margin-top: 15px;
+}
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+@media (max-width: 768px) {
+    .popup-container {
+        margin: 20px;
+        padding: 30px;
+    }
+}
+</style>
+
+<script>
+// Show popup after 10 seconds (only once per session)
+setTimeout(function() {
+    if (!sessionStorage.getItem('newsletterShown')) {
+        document.getElementById('newsletterPopup').style.display = 'flex';
+        sessionStorage.setItem('newsletterShown', 'true');
+    }
+}, 10000);
+
+function closeNewsletterPopup() {
+    document.getElementById('newsletterPopup').style.display = 'none';
+}
+
+// Handle popup form submission
+document.getElementById('popupNewsletterForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = this;
+    var email = form.querySelector('input[name="email"]').value;
+    
+    fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'email=' + encodeURIComponent(email)
+    }).then(function() {
+        closeNewsletterPopup();
+        showNotification('Thanks for subscribing! Check your email for 10% off!', 'success');
+        form.reset();
+    });
+});
+</script>
+
+<!-- Cookie Consent Banner -->
+<div id="cookieConsent" class="cookie-consent" style="display: none;">
+    <div class="cookie-content">
+        <i class="fas fa-cookie-bite"></i>
+        <p>We use cookies to enhance your experience. By continuing, you agree to our <a href="/privacy-policy/">Privacy Policy</a>.</p>
+        <button onclick="acceptCookies()">Accept</button>
+    </div>
+</div>
+
+<style>
+.cookie-consent {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    background: #1F2937;
+    color: white;
+    border-radius: 12px;
+    z-index: 9999;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
+}
+.cookie-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 25px;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.cookie-content i {
+    font-size: 24px;
+    color: #FBBF24;
+}
+.cookie-content p {
+    flex: 1;
+    margin: 0;
+}
+.cookie-content a {
+    color: #FBBF24;
+    text-decoration: none;
+}
+.cookie-content button {
+    background: #FBBF24;
+    color: #1F2937;
+    border: none;
+    padding: 8px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s;
+}
+.cookie-content button:hover {
+    transform: scale(1.05);
+}
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+@media (max-width: 768px) {
+    .cookie-content {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+// Check if cookies accepted
+if (!localStorage.getItem('cookiesAccepted')) {
+    document.getElementById('cookieConsent').style.display = 'block';
+}
+
+function acceptCookies() {
+    localStorage.setItem('cookiesAccepted', 'true');
+    document.getElementById('cookieConsent').style.display = 'none';
+    
+    // You can add analytics consent here
+    console.log('Cookies accepted');
+}
+</script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Loading Animation -->
+    <div class="loader-wrapper" id="loaderWrapper">
+        <div class="loader">
+            <div class="crown">👑</div>
+            <p>Loading Majok E-Store...</p>
+        </div>
+    </div>
+
+    <!-- WhatsApp Support Button -->
+    <a href="https://wa.me/919040186551?text=Hello!%20I%20need%20help%20with%20my%20order%20from%20Majok%20E-Store" 
+       target="_blank" 
+       class="whatsapp-btn"
+       id="whatsappButton">
+        <i class="fab fa-whatsapp"></i>
+        <span class="whatsapp-tooltip">Chat with us!</span>
+    </a>
+
+    <!-- Back to Top Button -->
+    <button onclick="scrollToTop()" id="backToTopBtn">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-crown"></i> Majok E-Store
+                <span class="majok-badge">Premium</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-list"></i> Categories
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for category in categories %}
+                            <li>
+                                <a class="dropdown-item" href="{% url 'category_products' category.slug %}">
+                                    <i class="fas fa-tag"></i> {{ category.name }}
+                                </a>
+                            </li>
+                            {% empty %}
+                            <li><a class="dropdown-item" href="#">No categories yet</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    {% if user.is_superuser %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                            <i class="fas fa-chart-line"></i> Dashboard
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <form class="d-flex me-3" action="{% url 'search' %}" method="GET">
+                    <div class="input-group">
+                        <input class="form-control" type="search" name="q" placeholder="Search products..." aria-label="Search">
+                        <button class="btn btn-outline-light" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{% url 'cart' %}">
+                            <i class="fas fa-shopping-cart"></i> Cart
+                            <span class="cart-badge" id="cart-count">{{ cart_count }}</span>
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'profile' %}">
+                                    <i class="fas fa-id-card"></i> My Profile
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'cart' %}">
+                                    <i class="fas fa-shopping-cart"></i> My Cart
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% if messages %}
+            <div class="container mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-store"></i> Majok E-Store</h5>
+                    <p>Your trusted online store for quality products. Shop with confidence and enjoy the best deals!</p>
+                    <div class="social-icons mt-3">
+                        <a href="https://facebook.com/yourpage" target="_blank">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://instagram.com/yourpage" target="_blank">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/919040186551" target="_blank">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <a href="https://twitter.com/yourpage" target="_blank">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'home' %}" class="text-decoration-none">
+                            <i class="fas fa-chevron-right"></i> Home
+                        </a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none">
+                            <i class="fas fa-chevron-right"></i> About Us
+                        </a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none">
+                            <i class="fas fa-chevron-right"></i> Contact Us
+                        </a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none">
+                            <i class="fas fa-chevron-right"></i> Privacy Policy
+                        </a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none">
+                            <i class="fas fa-chevron-right"></i> Terms & Conditions
+                        </a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none">
+                            <i class="fas fa-chevron-right"></i> FAQ
+                        </a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5><i class="fas fa-envelope"></i> Newsletter</h5>
+                    <p class="small">Subscribe to get special offers and updates!</p>
+                    <form method="post" action="{% url 'newsletter_subscribe' %}" class="newsletter-form">
+                        {% csrf_token %}
+                        <div class="input-group mb-3">
+                            <input type="email" name="email" class="form-control" placeholder="Your email address" required>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-lock"></i> We'll never share your email
+                        </small>
+                    </form>
+                    <hr>
+                    <h5><i class="fas fa-headset"></i> Customer Support</h5>
+                    <p class="mb-1"><i class="fas fa-phone"></i> +91 9040186551</p>
+                    <p class="mb-1"><i class="fas fa-envelope"></i> support@majokestore.com</p>
+                    <p><i class="fas fa-clock"></i> Mon-Fri: 9am - 6pm</p>
+                </div>
+            </div>
+            
+            <!-- Trust Badges Row -->
+            <div class="row mt-4 pt-3 border-top">
+                <div class="col-12">
+                    <div class="d-flex justify-content-center flex-wrap gap-4">
+                        <div class="text-center">
+                            <i class="fas fa-lock fa-2x mb-2" style="color: #FBBF24;"></i>
+                            <p class="small mb-0">Secure Payment</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-truck fa-2x mb-2" style="color: #FBBF24;"></i>
+                            <p class="small mb-0">Free Shipping</p>
+                            <small class="text-muted">On orders over $50</small>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-undo fa-2x mb-2" style="color: #FBBF24;"></i>
+                            <p class="small mb-0">30-Day Returns</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-headset fa-2x mb-2" style="color: #FBBF24;"></i>
+                            <p class="small mb-0">24/7 Support</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-gem fa-2x mb-2" style="color: #FBBF24;"></i>
+                            <p class="small mb-0">Quality Guarantee</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="mt-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; {% now "Y" %} Majok E-Store. All rights reserved. | Designed with <i class="fas fa-heart text-danger"></i> for your shopping needs</p>
+                <p class="small text-muted mt-2">
+                    <i class="fas fa-credit-card"></i> Secure Payment | 
+                    <i class="fas fa-truck"></i> Fast Delivery | 
+                    <i class="fas fa-undo"></i> 30-Day Returns
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        // Hide loader when page loads
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                var loader = document.getElementById('loaderWrapper');
+                if (loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(function() {
+                        loader.style.display = 'none';
+                    }, 500);
+                }
+            }, 500);
+        });
+
+        // Back to top function
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Show/hide back to top button
+        window.onscroll = function() {
+            let btn = document.getElementById('backToTopBtn');
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.style.display = 'flex';
+            } else {
+                btn.style.display = 'none';
+            }
+        };
+        
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow', function() {
+                $(this).remove();
+            });
+        }, 5000);
+        
+        // Update cart count dynamically
+        function updateCartCount(count) {
+            $('#cart-count').text(count);
+            if (count > 0) {
+                $('#cart-count').show();
+            } else {
+                $('#cart-count').hide();
+            }
+        }
+        
+        // Add to cart function
+        window.addToCart = function(productId) {
+            $.ajax({
+                url: `/cart/add/${productId}/`,
+                method: 'POST',
+                headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                success: function(data) {
+                    if (data.success) {
+                        updateCartCount(data.cart_count);
+                        showNotification('Product added to cart!', 'success');
+                    }
+                },
+                error: function(xhr) {
+                    showNotification('Error adding to cart', 'danger');
+                }
+            });
+        };
+        
+        // Show notification
+        function showNotification(message, type) {
+            var alert = `<div class="alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3" style="z-index: 9999; min-width: 300px;">
+                            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>`;
+            $('body').append(alert);
+            setTimeout(() => {
+                $('.alert:last').fadeOut('slow', function() { $(this).remove(); });
+            }, 3000);
+        }
+        
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js')
+                .then(reg => console.log('✅ Service Worker registered', reg))
+                .catch(err => console.log('❌ Service Worker error:', err));
+        }
+        
+        // Install prompt for PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('PWA install prompt available');
+        });
+
+        // Track WhatsApp button clicks
+        document.getElementById('whatsappButton')?.addEventListener('click', function() {
+            console.log('WhatsApp button clicked - Customer support initiated');
+        });
+    </script>
+    <!-- Start of Tawk.to Script -->
+<script type="text/javascript">
+    var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+    (function(){
+    var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+    s1.async=true;
+    s1.src='https://embed.tawk.to/YOUR_WIDGET_ID/default';
+    s1.charset='UTF-8';
+    s1.setAttribute('crossorigin','*');
+    s0.parentNode.insertBefore(s1,s0);
+    })();
+    </script>
+    <!-- End of Tawk.to Script -->
+    <!-- Add to Cart Animation CSS -->
+<style>
+    @keyframes flyToCart {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        50% {
+            transform: scale(1.5) rotate(20deg);
+            opacity: 0.8;
+        }
+        100% {
+            transform: translate(100px, -100px) scale(0);
+            opacity: 0;
+        }
+    }
+    
+    .flying-item {
+        position: fixed;
+        z-index: 10000;
+        pointer-events: none;
+        transition: all 0.5s ease-out;
+        font-size: 24px;
+    }
+    </style>
+    <!-- Global Loading Spinner -->
+<div id="globalLoader" class="global-loader" style="display: none;">
+    <div class="loader-spinner">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+</div>
+
+<style>
+.global-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.loader-spinner {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+}
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #6B46C1;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+// Show loader for AJAX requests
+function showLoader() {
+    document.getElementById('globalLoader').style.display = 'flex';
+}
+function hideLoader() {
+    document.getElementById('globalLoader').style.display = 'none';
+}
+
+// Intercept fetch requests to show loader
+const originalFetch = window.fetch;
+window.fetch = function() {
+    showLoader();
+    return originalFetch.apply(this, arguments).finally(function() {
+        hideLoader();
+    });
+};
+
+// Show loader for all AJAX requests
+$(document).ajaxStart(function() {
+    showLoader();
+}).ajaxStop(function() {
+    hideLoader();
+});
+</script>
+    <script>
+    // Enhanced add to cart with animation
+    function animateAddToCart(button, productId, productName) {
+        // Create flying element
+        var flyingItem = document.createElement('div');
+        flyingItem.className = 'flying-item';
+        flyingItem.innerHTML = '<i class="fas fa-shopping-cart"></i> +1';
+        flyingItem.style.left = button.getBoundingClientRect().left + 'px';
+        flyingItem.style.top = button.getBoundingClientRect().top + 'px';
+        flyingItem.style.color = '#FBBF24';
+        flyingItem.style.fontSize = '20px';
+        flyingItem.style.fontWeight = 'bold';
+        document.body.appendChild(flyingItem);
+        
+        // Get cart position
+        var cartIcon = document.querySelector('.cart-badge, .fa-shopping-cart');
+        var cartRect = cartIcon ? cartIcon.getBoundingClientRect() : {left: window.innerWidth - 50, top: 20};
+        
+        // Animate
+        flyingItem.animate([
+            { transform: 'scale(1)', opacity: 1, left: flyingItem.style.left, top: flyingItem.style.top },
+            { transform: 'scale(1.5)', opacity: 0.8, offset: 0.5 },
+            { transform: 'scale(0)', opacity: 0, left: cartRect.left + 'px', top: cartRect.top + 'px' }
+        ], {
+            duration: 500,
+            easing: 'ease-out'
+        });
+        
+        // Remove after animation
+        setTimeout(function() {
+            if (flyingItem && flyingItem.remove) {
+                flyingItem.remove();
+            }
+        }, 500);
+        
+        // Pulse cart icon
+        var cartBadge = document.getElementById('cart-count');
+        if (cartBadge) {
+            cartBadge.style.transform = 'scale(1.3)';
+            setTimeout(function() {
+                cartBadge.style.transform = 'scale(1)';
+            }, 300);
+        }
+        
+        // Show product added notification
+        showNotification(productName + ' added to cart!', 'success');
+    }
+    
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

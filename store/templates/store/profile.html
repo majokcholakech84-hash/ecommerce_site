@@ -1,0 +1,107 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Profile - E-Store{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-user-circle"></i> My Profile</h2>
+    
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-id-card"></i> Account Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong><i class="fas fa-user"></i> Username:</strong> {{ user.username }}</p>
+                    <p><strong><i class="fas fa-envelope"></i> Email:</strong> {{ user.email }}</p>
+                    <p><strong><i class="fas fa-user-tag"></i> Full Name:</strong> {{ user.get_full_name|default:"Not provided" }}</p>
+                    <p><strong><i class="fas fa-calendar-alt"></i> Member Since:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
+                    <hr>
+                    <a href="#" class="btn btn-outline-primary btn-sm w-100" onclick="alert('Edit profile feature coming soon!')">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-shopping-bag"></i> Order History</h5>
+                </div>
+                <div class="card-body">
+                    {% if orders %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+
+                                    <!-- Add to order items section -->
+{% for item in order.items.all %}
+<tr>
+    <td>
+        <img src="{{ item.product.image.url|default:'https://placehold.co/50x50' }}" style="width: 40px; height: 40px; object-fit: cover;" class="me-2">
+        {{ item.product.name }}
+    </td>
+    <td>{{ item.quantity }}</td>
+    <td>${{ item.price }}</td>
+    <td>${{ item.get_total }}</td>
+    <td>
+        <button class="btn btn-sm btn-outline-primary add-to-cart" data-product-id="{{ item.product.id }}">
+            <i class="fas fa-redo"></i> Reorder
+        </button>
+    </td>
+</tr>
+{% endfor %}
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Date</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'track_order' order.order_number %}" class="text-primary fw-bold">
+                                                {{ order.order_number }}
+                                            </a>
+                                        </td>
+                                        <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                        <td>{{ order.items.count }}</td>
+                                        <td><strong>${{ order.total_amount }}</strong></td>
+                                        <td>
+                                            <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'shipped' %}info{% elif order.status == 'processing' %}warning{% else %}secondary{% endif %}">
+                                                <i class="fas fa-{% if order.status == 'delivered' %}check-circle{% elif order.status == 'shipped' %}truck{% elif order.status == 'processing' %}cog{% else %}clock{% endif %}"></i>
+                                                {{ order.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'track_order' order.order_number %}" class="btn btn-sm btn-info">
+                                                <i class="fas fa-truck"></i> Track
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                            <h5>No Orders Yet</h5>
+                            <p class="text-muted">You haven't placed any orders yet.</p>
+                            <a href="{% url 'home' %}" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Start Shopping
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
